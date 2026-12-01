@@ -101,12 +101,11 @@ def _translate_google_errors(function: F) -> F:
             return function(*args, **kwargs)
         except SheetsServiceError:
             raise
-        except Exception:
-            # Do not relay third-party exception text; it can contain request or
-            # authentication details. The original remains chained for debugging.
-            raise SheetsUnavailableError(
-                'Google Sheets is unavailable. Check the service-account access and spreadsheet configuration.'
-            ) from None
+        except Exception as exc:
+    print(f"Google Sheets error: {type(exc).__name__}: {exc}")
+    raise SheetsUnavailableError(
+        'Google Sheets is unavailable. Check the Render logs.'
+    ) from exc
 
     return wrapped  # type: ignore[return-value]
 
