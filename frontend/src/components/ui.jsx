@@ -1,4 +1,5 @@
 import { ArrowDownRight, ArrowUpRight, ChevronRight, CircleAlert } from 'lucide-react';
+import { money, supportedCurrencies } from '../data';
 
 export function PageHeading({ eyebrow, title, description, action, className = '' }) {
   return <div className={`page-heading ${className}`}><div><p className="eyebrow">{eyebrow}</p><h1>{title}</h1>{description && <p className="page-description">{description}</p>}</div>{action && <div className="heading-action">{action}</div>}</div>;
@@ -23,3 +24,15 @@ export function PanelHeading({ title, subtitle, action }) {
 export function InlineLink({ children, onClick }) { return <button className="text-link" onClick={onClick}>{children}<ChevronRight size={15} /></button>; }
 
 export function getFirstName(name = '') { return name.trim().split(/\s+/)[0] || 'there'; }
+
+export function CurrencyTotals({ totals, className = '' }) {
+  const currencies = supportedCurrencies.filter((currency) => currency in totals);
+  const visibleCurrencies = currencies.length ? currencies : ['INR'];
+  return (
+    <span className={`currency-totals ${className}`}>
+      {visibleCurrencies.map((currency) => (
+        <span key={currency}>{money(totals[currency] || 0, currency)}</span>
+      ))}
+    </span>
+  );
+}

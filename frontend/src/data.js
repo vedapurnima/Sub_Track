@@ -10,11 +10,33 @@ export const categoryPalette = {
   Other: '#9ca3a0',
 };
 
-export const money = (amount, currency = 'INR') => new Intl.NumberFormat('en-IN', {
-  style: 'currency',
-  currency: 'INR',
-  maximumFractionDigits: 2,
-}).format(amount || 0);
+export const supportedCurrencies = ['INR', 'USD'];
+
+export const normalizeCurrency = (currency) => {
+  const normalizedCurrency = String(currency || 'INR').toUpperCase();
+  return supportedCurrencies.includes(normalizedCurrency) ? normalizedCurrency : 'INR';
+};
+
+export const money = (amount, currency = 'INR') => {
+  const normalizedCurrency = normalizeCurrency(currency);
+  return new Intl.NumberFormat(normalizedCurrency === 'INR' ? 'en-IN' : 'en-US', {
+    style: 'currency',
+    currency: normalizedCurrency,
+    maximumFractionDigits: 2,
+  }).format(amount || 0);
+};
+
+export const currencyTotals = (items, amountFor = (item) => item.amount) =>
+  items.reduce((totals, item) => {
+    const currency = normalizeCurrency(item.currency);
+    totals[currency] = (totals[currency] || 0) + amountFor(item);
+    return totals;
+  }, {});
+
+export const currenciesIn = (items) =>
+  supportedCurrencies.filter((currency) =>
+    items.some((item) => normalizeCurrency(item.currency) === currency),
+  );
 
 export const cycleMonths = {
   Monthly: 1,

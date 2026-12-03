@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { Activity, BarChart3, Bell, CalendarDays, Check, ChevronDown, CircleHelp, Command, LayoutDashboard, LogOut, Menu, Moon, Search, Settings, Sun, X, CreditCard } from 'lucide-react';
 import { dateLabel, daysUntil } from '../data';
@@ -21,6 +21,20 @@ export function AppShell(props) {
   const pageTitle = pathname.includes('/edit') ? 'Edit subscription' : titles[pathname] || 'SubTrack';
   const profileName = profile.name?.trim() || 'My workspace';
   const profileInitial = profileName.slice(0, 1).toUpperCase();
+
+  useEffect(() => {
+    if (!noticeOpen) return undefined;
+    const closeOnOutsideClick = (event) => {
+      if (
+        event.target instanceof Element &&
+        !event.target.closest('.notification-button, .notification-popover')
+      ) {
+        setNoticeOpen(false);
+      }
+    };
+    document.addEventListener('pointerdown', closeOnOutsideClick);
+    return () => document.removeEventListener('pointerdown', closeOnOutsideClick);
+  }, [noticeOpen]);
 
   const signOut = () => { setSignedIn(false); localStorage.removeItem('subtrack.access_token'); navigate('/login'); };
   const openSearch = (event) => {
